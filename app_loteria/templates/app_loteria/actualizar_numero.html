@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar Número de Lotería{% endblock %}
+
+{% block content %}
+<h1>Actualizar Número de Lotería</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="message {{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<div class="info-box">
+  <p><strong>Número actual:</strong> {{ numero_obj.number }}</p>
+  <p><strong>Registrado:</strong> {{ numero_obj.created_at|date:"d/m/Y H:i" }}</p>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-group">
+    {{ form.number.label_tag }}
+    {{ form.number }}
+    {% if form.number.errors %}
+      <div class="error">{{ form.number.errors|striptags }}</div>
+    {% endif %}
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="error">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn">Guardar Cambios</button>
+    <a href="{% url 'app_loteria:listar_numeros' %}" class="btn btn-link">Cancelar</a>
+  </div>
+</form>
+
+{% endblock %}

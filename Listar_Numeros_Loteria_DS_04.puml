@@ -1,0 +1,133 @@
+@startuml
+title CU-04 - Listar Números de Lotería
+
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+
+actor "Operador del Sistema" as Operador
+
+boundary "ListarNumerosView\n<<boundary>>" as View
+boundary "FiltroBusquedaForm\n<<boundary>>" as Form
+
+control "ListarNumerosController\n<<control>>" as Controller
+
+entity "NumeroLoteria\n<<entity>>" as Model
+database "Base de Datos" as DB
+
+== Consulta de números de lotería ==
+
+Operador -> View : Seleccionar opción\n'Listar Números de Lotería'
+activate View
+
+opt Aplicar filtros de búsqueda (FA-01)
+
+    View -> Form : Mostrar filtros disponibles()
+    activate Form
+
+    Form --> View : Formulario de filtros
+    deactivate Form
+
+    View --> Operador : Solicitar criterios de búsqueda
+
+    Operador -> View : Ingresar filtros
+
+    View -> Form : Validar filtros()
+    activate Form
+
+    alt Datos inválidos
+
+        Form --> View : Error de validación
+        deactivate Form
+
+        View --> Operador : Mostrar errores en filtros
+
+    else Datos válidos
+
+        Form --> View : Filtros validados
+        deactivate Form
+
+    end
+
+end
+
+View -> Controller : consultarNumeros(filtros)
+activate Controller
+
+Controller -> Model : Obtener criterios de consulta
+activate Model
+
+Model -> DB : Consultar números registrados
+activate DB
+
+alt Error al recuperar información (FE-02)
+
+    DB --> Model : Error de acceso a datos
+    deactivate DB
+
+    Model --> Controller : Error de consulta
+    deactivate Model
+
+    Controller --> View : Error al recuperar información
+
+    View --> Operador : Informar error de consulta
+
+else Consulta ejecutada
+
+    DB --> Model : Lista de números
+    deactivate DB
+
+    Model --> Controller : Resultado consulta
+    deactivate Model
+
+    alt No existen números registrados (FE-01)
+
+        Controller --> View : Lista vacía
+
+        View --> Operador : Informar que no existen registros
+
+    else Registros encontrados
+
+        Controller --> View : Lista de números de lotería
+
+        View --> Operador : Mostrar resultados
+
+        loop Consultar información de registros
+
+            Operador -> View : Seleccionar registro
+
+            activate View
+
+            View -> Controller : obtenerDetalle(id)
+            activate Controller
+
+            Controller -> Model : Recuperar detalle(id)
+            activate Model
+
+            Model -> DB : Consultar información detallada
+            activate DB
+
+            DB --> Model : Datos del registro
+            deactivate DB
+
+            Model --> Controller : Información detallada
+            deactivate Model
+
+            Controller --> View : Detalle del número
+
+            View --> Operador : Mostrar información requerida
+
+            deactivate Controller
+            deactivate View
+
+        end
+
+    end
+
+end
+
+deactivate Controller
+deactivate View
+
+@enduml

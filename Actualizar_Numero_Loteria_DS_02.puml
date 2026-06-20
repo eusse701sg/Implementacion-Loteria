@@ -1,0 +1,146 @@
+@startuml
+title CU-02 - Actualizar Número de Lotería
+
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+
+actor "Operador del Sistema" as Operador
+
+boundary "ActualizarNumeroView\n<<boundary>>" as View
+boundary "ActualizarNumeroForm\n<<boundary>>" as Form
+
+control "ActualizarNumeroController\n<<control>>" as Controller
+
+entity "NumeroLoteria\n<<entity>>" as Model
+database "Base de Datos" as DB
+
+== Selección del registro ==
+
+Operador -> View : Seleccionar opción\n'Actualizar Número de Lotería'
+activate View
+
+View --> Operador : Solicitar número de lotería\na modificar
+
+Operador -> View : Seleccionar registro
+activate View
+
+View -> Controller : buscarNumero(id)
+activate Controller
+
+Controller -> DB : Consultar número de lotería
+activate DB
+DB --> Controller : Resultado consulta
+deactivate DB
+
+alt Número de lotería no existe (FE-01)
+
+    Controller --> View : Registro no encontrado
+    deactivate Controller
+
+    View --> Operador : Informar que el número\nno existe
+    deactivate View
+
+else Número de lotería existe
+
+    Controller -> Model : Cargar entidad
+    activate Model
+    Model --> Controller : Datos actuales
+
+    Controller --> View : Datos del registro
+    deactivate Controller
+
+    View -> Form : Cargar formulario(datos)
+    activate Form
+    Form --> View : Formulario con información actual
+    deactivate Form
+
+    View --> Operador : Mostrar información actual
+
+    == Modificación de información ==
+
+    loop Hasta completar información válida
+
+        Operador -> View : Modificar datos y enviar
+        activate View
+
+        View -> Form : Validar datos ingresados()
+        activate Form
+
+        alt Datos inválidos (FE-02)
+
+            Form --> View : Errores de validación
+            deactivate Form
+
+            View --> Operador : Mostrar errores y solicitar corrección
+            deactivate View
+
+        else Datos válidos
+
+            Form --> View : Datos validados
+            deactivate Form
+
+            View -> Controller : actualizarNumero(datos)
+            activate Controller
+
+            Controller -> DB : Verificar unicidad\n(RN-02)
+            activate DB
+            DB --> Controller : Resultado validación
+            deactivate DB
+
+            alt Autor ya existente
+
+                Controller --> View : Autor ya registrado
+                View --> Operador : Informar duplicidad del autor
+
+            else Información válida
+
+                Controller -> Model : Actualizar atributos(datos)
+
+                Controller -> DB : Persistir cambios
+                activate DB
+
+                alt Error al persistir información
+
+                    DB --> Controller : Error de persistencia
+                    deactivate DB
+
+                    Controller --> View : Error de actualización
+                    View --> Operador : Informar fallo al guardar
+
+                else Actualización exitosa
+
+                    DB --> Controller : Confirmación actualización
+                    deactivate DB
+
+                    Controller --> View : Actualización exitosa
+                    View --> Operador : Confirmar actualización exitosa
+
+                end
+            end
+
+            deactivate Controller
+            deactivate View
+            break
+
+        end
+
+    end
+
+    deactivate Model
+
+end
+
+opt Cancelar actualización (FA-01)
+
+    Operador -> View : Cancelar actualización
+    activate View
+
+    View --> Operador : Operación cancelada
+
+    deactivate View
+
+end
+
+@enduml

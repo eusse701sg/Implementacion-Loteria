@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Listar Números de Lotería{% endblock %}
+
+{% block content %}
+<h1>Listar Números de Lotería</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="message {{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<div class="search-box">
+  <form method="get" novalidate>
+    <div class="form-group">
+      {{ search_form.number }}
+      <button type="submit" class="btn">Buscar</button>
+    </div>
+  </form>
+</div>
+
+{% if has_results %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Número</th>
+        <th>Registrado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for numero in numeros %}
+        <tr>
+          <td>{{ numero.number }}</td>
+          <td>{{ numero.created_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            <a href="{% url 'app_loteria:actualizar_numero' numero.id %}" class="btn btn-sm">Editar</a>
+            <a href="{% url 'app_loteria:eliminar_numero' numero.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="info-message">No existen números de lotería registrados.</p>
+{% endif %}
+
+<div class="actions">
+  <a href="{% url 'app_loteria:registrar_numero' %}" class="btn">Registrar Nuevo Número</a>
+  <a href="{% url 'index' %}" class="btn btn-link">Volver</a>
+</div>
+
+{% endblock %}

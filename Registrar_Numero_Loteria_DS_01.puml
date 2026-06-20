@@ -1,0 +1,121 @@
+@startuml
+title CU-01 - Registrar Número de Lotería
+
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+
+actor "Operador del Sistema" as Operador
+
+boundary "RegistrarNumeroView\n<<boundary>>" as View
+boundary "RegistrarNumeroForm\n<<boundary>>" as Form
+
+control "RegistrarNumeroController\n<<control>>" as Controller
+
+entity "NumeroLoteria\n<<entity>>" as Model
+database "Base de Datos" as DB
+
+== Acceso al registro ==
+
+Operador -> View : Seleccionar opción\n'Registrar Número de Lotería'
+activate View
+
+View -> Form : Instanciar formulario()
+activate Form
+Form --> View : Formulario vacío
+deactivate Form
+
+View --> Operador : Mostrar formulario de registro
+
+== Ingreso de información ==
+
+loop Hasta completar información válida
+    Operador -> View : Ingresar datos del número\nde lotería y enviar
+    activate View
+
+    View -> Form : Validar datos enviados()
+    activate Form
+
+    alt Datos inválidos (FE-02)
+        Form --> View : Errores de validación
+        deactivate Form
+
+        View --> Operador : Mostrar errores y solicitar corrección
+        deactivate View
+
+    else Datos válidos
+        Form --> View : Datos validados
+        deactivate Form
+
+        View -> Controller : registrarNumero(datos)
+        activate Controller
+
+        Controller -> DB : Verificar existencia\n(RN-01)
+        activate DB
+        DB --> Controller : Resultado búsqueda
+        deactivate DB
+
+        alt Número de lotería ya existe (FE-01)
+            Controller --> View : Número ya registrado
+
+            View --> Operador : Informar duplicidad del número
+
+        else Registro permitido
+
+            create Model
+            Controller -> Model : Crear entidad NumeroLoteria(datos)
+            activate Model
+
+            Controller -> Model : Validar reglas de negocio\n(RN-01, RN-02)
+
+            alt Regla de negocio incumplida
+                Model --> Controller : Error de validación
+                deactivate Model
+
+                Controller --> View : Error de negocio
+                View --> Operador : Mostrar mensaje de error
+
+            else Reglas válidas
+
+                Model --> Controller : Entidad válida
+
+                Controller -> DB : Guardar número de lotería
+                activate DB
+
+                alt Error al persistir información
+                    DB --> Controller : Error de persistencia
+                    deactivate DB
+
+                    deactivate Model
+
+                    Controller --> View : Error de almacenamiento
+                    View --> Operador : Informar fallo en el registro
+
+                else Registro exitoso
+                    DB --> Controller : Confirmación guardado
+                    deactivate DB
+
+                    deactivate Model
+
+                    Controller --> View : Registro exitoso
+                    View --> Operador : Confirmar registro exitoso
+
+                end
+            end
+        end
+
+        deactivate Controller
+        deactivate View
+        break
+    end
+end
+
+opt Cancelar registro (FA-01)
+    Operador -> View : Cancelar registro
+    activate View
+    View --> Operador : Operación cancelada
+    deactivate View
+end
+
+@enduml

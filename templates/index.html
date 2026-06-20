@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+  <h1>Bienvenido al Sistema de Lotería</h1>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p>Use las siguientes opciones para administrar números de lotería:</p>
+  <ul>
+    <li><a href="{% url 'app_loteria:registrar_numero' %}">Registrar número de lotería</a></li>
+    <li><a href="{% url 'app_loteria:listar_numeros' %}">Listar números de lotería</a></li>
+  </ul>
+
+{% endblock %}

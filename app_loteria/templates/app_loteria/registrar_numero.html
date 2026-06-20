@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Número de Lotería{% endblock %}
+
+{% block content %}
+<h1>Registrar Número de Lotería</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="message {{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-group">
+    {{ form.number.label_tag }}
+    {{ form.number }}
+    {% if form.number.errors %}
+      <div class="error">{{ form.number.errors|striptags }}</div>
+    {% endif %}
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="error">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <button type="submit" class="btn">Registrar</button>
+  <a href="{% url 'index' %}" class="btn btn-link">Cancelar</a>
+</form>
+
+{% endblock %}

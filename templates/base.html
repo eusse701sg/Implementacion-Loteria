@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Lotería{% endblock %} - Sistema</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav">
+        <a class="brand" href="{% url 'index' %}">Lotería</a>
+        <ul class="nav-links">
+          <li><a href="{% url 'index' %}">Inicio</a></li>
+          <li><a href="{% url 'app_loteria:registrar_numero' %}">Registrar</a></li>
+          <li><a href="{% url 'app_loteria:listar_numeros' %}">Listar</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">&copy; {% now "Y" %} Sistema de Lotería</div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,137 @@
+@startuml
+title CU-03 - Eliminar Número de Lotería
+
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+
+actor "Operador del Sistema" as Operador
+
+boundary "EliminarNumeroView\n<<boundary>>" as View
+boundary "ConfirmacionEliminacionForm\n<<boundary>>" as Form
+
+control "EliminarNumeroController\n<<control>>" as Controller
+
+entity "NumeroLoteria\n<<entity>>" as Model
+database "Base de Datos" as DB
+
+== Selección del registro ==
+
+Operador -> View : Seleccionar opción\n'Eliminar Número de Lotería'
+activate View
+
+View --> Operador : Solicitar número de lotería\na eliminar
+
+Operador -> View : Seleccionar registro
+activate View
+
+View -> Controller : buscarNumero(id)
+activate Controller
+
+Controller -> DB : Consultar número de lotería
+activate DB
+DB --> Controller : Resultado consulta
+deactivate DB
+
+alt Número de lotería no existe (FE-01)
+
+    Controller --> View : Registro no encontrado
+    deactivate Controller
+
+    View --> Operador : Informar que el número\nno existe
+
+else Número de lotería existe
+
+    Controller -> Model : Cargar entidad
+    activate Model
+
+    Model --> Controller : Datos del registro
+
+    Controller --> View : Mostrar información\npara confirmación
+    deactivate Controller
+
+    View -> Form : Generar confirmación()
+    activate Form
+
+    Form --> View : Confirmación disponible
+    deactivate Form
+
+    View --> Operador : Solicitar confirmación\nde eliminación
+
+    == Confirmación de eliminación ==
+
+    alt Operador cancela eliminación (FA-01)
+
+        Operador -> View : Cancelar eliminación
+
+        View --> Operador : Operación cancelada
+
+    else Operador confirma eliminación
+
+        Operador -> View : Confirmar eliminación
+
+        activate View
+
+        View -> Controller : eliminarNumero(id)
+        activate Controller
+
+        Controller -> DB : Verificar existencia\n(RN-01)
+        activate DB
+
+        DB --> Controller : Registro encontrado
+        deactivate DB
+
+        alt Datos inválidos
+
+            Controller --> View : Datos inconsistentes
+            View --> Operador : Mostrar error de validación
+
+        else Validación correcta
+
+            Controller -> DB : Eliminar registro
+            activate DB
+
+            alt Autor ya existente
+
+                DB --> Controller : Restricción de integridad
+                deactivate DB
+
+                Controller --> View : Registro asociado a otros datos
+                View --> Operador : No es posible eliminar el registro
+
+            else Error al persistir información (FE-02)
+
+                DB --> Controller : Error de eliminación
+                deactivate DB
+
+                Controller --> View : Error de persistencia
+                View --> Operador : Informar fallo durante la eliminación
+
+            else Eliminación exitosa
+
+                DB --> Controller : Confirmación de eliminación
+                deactivate DB
+
+                destroy Model
+
+                Controller --> View : Eliminación exitosa
+
+                View --> Operador : Confirmar eliminación exitosa
+
+            end
+
+        end
+
+        deactivate Controller
+        deactivate View
+
+    end
+
+    deactivate Model
+
+end
+
+deactivate View
+
+@enduml
